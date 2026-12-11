@@ -1,0 +1,697 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
+<meta name="color-scheme" content="light dark"/>
+<link rel="icon" href="data:,">
+<title>无人车全国部署交付系统（公开演示版）</title>
+<style>
+:root{
+  --blue:#1677ff; --blue-dark:#0958d9; --blue-soft:#e6f0ff;
+  --bg:#f4f6f9; --card:#ffffff; --line:#e6eaf0; --line2:#eef1f5;
+  --text:#1a2332; --text2:#5b6b82; --text3:#8a99ad;
+  --green:#16a34a; --green-bg:#eaf7ee;
+  --amber:#b45309; --amber-bg:#fef3c7;
+  --red:#dc2626; --red-bg:#fee2e2;
+  --radius:12px;
+  --shadow:0 1px 3px rgba(16,42,80,.06),0 4px 16px rgba(16,42,80,.04);
+}
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#0f141b; --card:#171e28; --line:#263242; --line2:#202a38; --text:#e6edf5; --text2:#9db0c6; --text3:#6e8299; --blue-soft:#132a4a; --green-bg:#123524; --amber-bg:#3a2c07; --red-bg:#3d1515; --shadow:none; }
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei","Noto Sans SC",sans-serif;background:var(--bg);color:var(--text);font-size:14px;line-height:1.55;padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+button,[role="button"],select,input,textarea{min-height:36px}
+button{font-family:inherit;cursor:pointer}
+a{color:var(--blue);text-decoration:none}
+
+/* Header */
+.topbar{position:sticky;top:0;z-index:40;background:var(--card);border-bottom:1px solid var(--line)}
+.topbar-in{max-width:1280px;margin:0 auto;padding:10px 16px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;min-width:0}
+.brand-mark{width:38px;height:38px;border-radius:10px;background:var(--blue);display:flex;align-items:center;justify-content:center;flex:none}
+.brand h1{font-size:16px;margin:0;line-height:1.25;white-space:nowrap}
+.brand p{margin:0;font-size:11px;color:var(--text3);white-space:nowrap}
+.demo-badge{font-size:11px;font-weight:700;color:var(--blue-dark);background:var(--blue-soft);border:1px solid #bcd6ff;padding:3px 8px;border-radius:999px;white-space:nowrap}
+@media(prefers-color-scheme:dark){.demo-badge{color:#7db4ff;border-color:#2a4a7a}}
+.top-actions{margin-left:auto;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.role-label{font-size:12px;color:var(--text2)}
+.role-select{border:1px solid var(--line);background:var(--card);color:var(--text);border-radius:8px;padding:6px 10px;font-size:13px;font-weight:600;min-height:38px}
+.btn{border:1px solid var(--line);background:var(--card);color:var(--text);border-radius:8px;padding:7px 14px;font-size:13px;font-weight:600;display:inline-flex;align-items:center;gap:6px;justify-content:center}
+.btn:hover{border-color:var(--blue);color:var(--blue)}
+.btn-primary{background:var(--blue);border-color:var(--blue);color:#fff}
+.btn-primary:hover{background:var(--blue-dark);color:#fff;border-color:var(--blue-dark)}
+.btn-sm{padding:5px 10px;font-size:12px;min-height:32px;border-radius:7px}
+.btn-danger{color:var(--red);border-color:#f3c2c2}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+
+/* Layout */
+.shell{max-width:1280px;margin:0 auto;padding:16px;display:grid;grid-template-columns:196px 1fr;gap:16px;align-items:start}
+@media(max-width:860px){.shell{grid-template-columns:1fr;padding:12px}}
+.sidenav{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:8px;position:sticky;top:76px}
+@media(max-width:860px){.sidenav{position:static;display:flex;flex-wrap:wrap;gap:4px}}
+.nav-item{display:flex;align-items:center;gap:9px;width:100%;text-align:left;border:0;background:transparent;padding:10px 12px;border-radius:8px;font-size:13.5px;font-weight:600;color:var(--text2);min-height:42px}
+.nav-item:hover{background:var(--line2);color:var(--text)}
+.nav-item.active{background:var(--blue-soft);color:var(--blue-dark)}
+@media(prefers-color-scheme:dark){.nav-item.active{color:#7db4ff}}
+.nav-item .cnt{margin-left:auto;font-size:11px;font-weight:700;background:var(--red);color:#fff;border-radius:999px;padding:1px 7px}
+.nav-item .cnt.blue{background:var(--blue)}
+.side-note{margin:10px 6px 4px;padding:10px;border-radius:8px;background:var(--line2);font-size:11.5px;color:var(--text2);line-height:1.6}
+@media(max-width:860px){.side-note{display:none}.nav-item{width:auto;flex:1 1 auto}}
+.maincol{min-width:0}
+.view{display:none}
+.view.active{display:block}
+
+/* Cards & KPIs */
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}
+.card-pad{padding:16px}
+.card h2{font-size:15px;margin:0 0 4px}
+.card .sub{font-size:12px;color:var(--text2);margin:0}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:12px}
+@media(max-width:980px){.kpis{grid-template-columns:repeat(2,1fr)}}
+.kpi{padding:14px 16px}
+.kpi .k-label{font-size:12px;color:var(--text2);display:flex;justify-content:space-between;align-items:center}
+.kpi .k-num{font-size:28px;font-weight:800;letter-spacing:-.02em;margin:4px 0 2px;font-variant-numeric:tabular-nums}
+.kpi .k-num small{font-size:13px;font-weight:600;color:var(--text2)}
+.kpi .k-foot{font-size:12px;color:var(--text2)}
+.kpi .k-foot b{color:var(--text)}
+.up{color:var(--green);font-weight:700}.warn-t{color:var(--amber);font-weight:700}.bad-t{color:var(--red);font-weight:700}
+.grid2{display:grid;grid-template-columns:1.5fr 1fr;gap:12px}
+.grid2>*,.kpis>*,.shell>*{min-width:0}
+.card{overflow:hidden}
+.mini-tracks{flex-wrap:wrap}
+@media(max-width:980px){.grid2{grid-template-columns:1fr}}
+.section-head{display:flex;align-items:flex-start;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.section-head h2{font-size:17px;margin:0}
+.section-head p{margin:2px 0 0;font-size:12.5px;color:var(--text2)}
+.section-head .sp{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}
+
+/* Pills & tags */
+.pill{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:700;padding:2px 9px;border-radius:999px;white-space:nowrap}
+.pill::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+.pill.green{background:var(--green-bg);color:var(--green)}
+.pill.amber{background:var(--amber-bg);color:var(--amber)}
+.pill.red{background:var(--red-bg);color:var(--red)}
+.pill.blue{background:var(--blue-soft);color:var(--blue-dark)}
+.pill.grey{background:var(--line2);color:var(--text2)}
+@media(prefers-color-scheme:dark){.pill.blue{color:#7db4ff}}
+.tag{font-size:11px;font-weight:600;padding:2px 7px;border-radius:6px;background:var(--line2);color:var(--text2);white-space:nowrap}
+.tag.src-hq{background:#e0eaff;color:#2f4bd7}.tag.src-gr{background:#f3e8ff;color:#7c3aed}
+@media(prefers-color-scheme:dark){.tag.src-hq{background:#1c2c5e;color:#9db8ff}.tag.src-gr{background:#2e1a4d;color:#c4a5ff}}
+
+/* Tables -> cards on mobile */
+.tbl-wrap{overflow:visible}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{text-align:left;font-size:11.5px;color:var(--text3);font-weight:700;padding:10px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:12px;border-bottom:1px solid var(--line2);vertical-align:top}
+tr:last-child td{border-bottom:0}
+tbody tr{cursor:pointer}
+tbody tr:hover td{background:var(--line2)}
+.num{font-variant-numeric:tabular-nums;font-weight:700}
+.mut{color:var(--text2);font-size:12px}
+@media(max-width:760px){
+  table,thead,tbody,tr,td{display:block}
+  thead{display:none}
+  tbody tr{border:1px solid var(--line);border-radius:10px;margin:10px;padding:6px 4px;background:var(--card)}
+  td{border:0;padding:5px 10px;display:flex;justify-content:space-between;gap:14px;align-items:flex-start}
+  td::before{content:attr(data-l);font-size:11px;color:var(--text3);font-weight:700;flex:none;padding-top:2px}
+  td:first-child::before{display:none}
+}
+
+/* Progress */
+.bar{height:8px;border-radius:99px;background:var(--line2);overflow:hidden;min-width:90px}
+.bar i{display:block;height:100%;border-radius:99px;background:var(--blue)}
+.bar i.g{background:var(--green)}.bar i.a{background:#f59e0b}.bar i.r{background:var(--red)}
+.mini-tracks{display:flex;gap:4px}
+.mt{flex:1;min-width:44px}
+.mt .mt-t{font-size:10px;color:var(--text3);text-align:center;margin-top:3px}
+.mt .bar{min-width:0;height:6px}
+
+/* Track stepper */
+.track{border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin-bottom:10px}
+.track-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.track-head b{font-size:13.5px}
+.track-head .meta{margin-left:auto;font-size:12px;color:var(--text2)}
+.steps{display:flex;align-items:flex-start;overflow-x:auto;padding-bottom:2px}
+.step{flex:1;min-width:64px;text-align:center;position:relative;padding:0 2px}
+.step::before{content:"";position:absolute;top:9px;left:-50%;width:100%;height:2px;background:var(--line)}
+.step:first-child::before{display:none}
+.step.done::before{background:var(--green)}
+.step .dot{width:18px;height:18px;border-radius:50%;border:2px solid var(--line);background:var(--card);margin:0 auto 5px;position:relative;z-index:1;display:flex;align-items:center;justify-content:center;font-size:10px;color:#fff}
+.step.done .dot{background:var(--green);border-color:var(--green)}
+.step.now .dot{border-color:var(--blue);box-shadow:0 0 0 3px var(--blue-soft)}
+.step.blocked .dot{border-color:var(--red);background:var(--red)}
+.step .s-name{font-size:11px;color:var(--text2);line-height:1.35}
+.step.done .s-name{color:var(--text);font-weight:600}
+.step.now .s-name{color:var(--blue-dark);font-weight:700}
+@media(prefers-color-scheme:dark){.step.now .s-name{color:#7db4ff}}
+
+/* Lists */
+.todo-item{display:flex;gap:12px;padding:12px 0;border-bottom:1px solid var(--line2);align-items:flex-start}
+.todo-item:last-child{border-bottom:0}
+.todo-ic{width:34px;height:34px;border-radius:9px;flex:none;display:flex;align-items:center;justify-content:center;font-size:15px}
+.todo-item b{font-size:13.5px}
+.todo-item p{margin:2px 0 0;font-size:12px;color:var(--text2)}
+.todo-item .acts{margin-left:auto;display:flex;gap:6px;flex:none;flex-wrap:wrap}
+.city-row{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--line2)}
+.city-row:last-child{border:0}
+.city-row .cname{font-weight:700;width:52px;flex:none}
+.city-row .bar{flex:1}
+
+/* Filters */
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.chip{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:6px 14px;font-size:12.5px;font-weight:600;color:var(--text2);min-height:36px}
+.chip.active{background:var(--blue);border-color:var(--blue);color:#fff}
+.search-inp{border:1px solid var(--line);border-radius:8px;padding:7px 12px;font-size:13px;background:var(--card);color:var(--text);min-width:180px;flex:1;max-width:320px}
+
+/* Modal */
+.overlay{position:fixed;inset:0;background:rgba(10,20,40,.5);z-index:60;display:none;align-items:flex-end;justify-content:center;padding:0}
+.overlay.open{display:flex}
+@media(min-width:760px){.overlay{align-items:center;padding:20px}}
+.modal{background:var(--card);width:100%;max-width:680px;max-height:92vh;overflow-y:auto;border-radius:16px 16px 0 0;padding:20px}
+@media(min-width:760px){.modal{border-radius:16px}}
+.modal h3{margin:0 0 4px;font-size:17px}
+.modal .m-sub{font-size:12.5px;color:var(--text2);margin:0 0 14px}
+.modal-x{float:right}
+.f-row{margin-bottom:12px}
+.f-row label{display:block;font-size:12.5px;font-weight:700;margin-bottom:5px}
+.f-row label span{color:var(--red)}
+.f-inp,.f-sel,textarea.f-inp{width:100%;border:1px solid var(--line);border-radius:8px;padding:8px 11px;font-size:13.5px;background:var(--card);color:var(--text);font-family:inherit}
+textarea.f-inp{min-height:64px;resize:vertical}
+.f-2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:560px){.f-2{grid-template-columns:1fr}}
+.quota-row{display:grid;grid-template-columns:1fr 110px 36px;gap:8px;margin-bottom:8px;align-items:center}
+.seg{display:flex;border:1px solid var(--line);border-radius:9px;overflow:hidden}
+.seg button{flex:1;border:0;background:var(--card);padding:9px 6px;font-size:13px;font-weight:600;color:var(--text2)}
+.seg button.on{background:var(--blue);color:#fff}
+.alert{border-radius:9px;padding:10px 12px;font-size:12.5px;line-height:1.6;margin-bottom:12px}
+.alert.ok{background:var(--green-bg);color:var(--green)}
+.alert.err{background:var(--red-bg);color:var(--red)}
+.alert.info{background:var(--blue-soft);color:var(--blue-dark)}
+@media(prefers-color-scheme:dark){.alert.info{color:#9db8ff}}
+.alert.warn{background:var(--amber-bg);color:var(--amber)}
+.kv{display:grid;grid-template-columns:repeat(2,1fr);gap:8px 16px;font-size:13px;margin-bottom:14px}
+@media(max-width:560px){.kv{grid-template-columns:1fr}}
+.kv div b{color:var(--text3);font-weight:600;font-size:11.5px;display:block}
+.modal-foot{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin-top:16px;padding-top:14px;border-top:1px solid var(--line2)}
+.impact{border:1px dashed var(--line);border-radius:9px;padding:10px 12px;font-size:12.5px;background:var(--line2)}
+.impact ul{margin:6px 0 0;padding-left:18px}
+.ver{font-size:12px;color:var(--text2);border-left:2px solid var(--line);padding:2px 0 2px 12px;margin-left:4px;position:relative}
+.ver::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--blue);position:absolute;left:-5px;top:8px}
+.ver b{color:var(--text)}
+
+/* Toast */
+.toast{position:fixed;left:50%;transform:translateX(-50%) translateY(20px);bottom:calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 18px);background:#16233a;color:#fff;padding:11px 18px;border-radius:10px;font-size:13px;font-weight:600;z-index:99;opacity:0;pointer-events:none;transition:.25s;max-width:92vw;text-align:center;box-shadow:0 8px 28px rgba(0,0,0,.3)}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.flow-strip{display:flex;gap:0;flex-wrap:wrap;margin-bottom:12px}
+.flow-step{flex:1;min-width:120px;background:var(--card);border:1px solid var(--line);padding:10px 12px;font-size:12px}
+.flow-step:first-child{border-radius:10px 0 0 10px}.flow-step:last-child{border-radius:0 10px 10px 0}
+@media(max-width:760px){.flow-step{border-radius:8px!important;margin:0 6px 6px 0;flex:1 1 40%}}
+.flow-step b{display:block;font-size:12.5px}
+.flow-step span{color:var(--text2)}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:11.5px;color:var(--text2);margin-top:8px}
+.legend i{width:8px;height:8px;border-radius:50%;display:inline-block;margin-right:4px}
+.foot-note{font-size:11.5px;color:var(--text3);text-align:center;margin:18px 0 6px;line-height:1.7}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-in">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><rect x="2.5" y="7" width="13" height="9" rx="2.5" fill="#fff"/><rect x="15.5" y="10" width="4.5" height="6" rx="1.5" fill="#cfe3ff"/><circle cx="7" cy="18.5" r="2" fill="#fff"/><circle cx="16.5" cy="18.5" r="2" fill="#fff"/><circle cx="8" cy="11.5" r="1.6" fill="#1677ff"/></svg>
+      </div>
+      <div>
+        <h1>无人车全国部署交付系统</h1>
+        <p>批次 · 配额 · 部署单 · 四轨交付</p>
+      </div>
+      <span class="demo-badge">公开演示版</span>
+    </div>
+    <div class="top-actions">
+      <label class="role-label" for="roleSel">当前视角</label>
+      <select class="role-select" id="roleSel" aria-label="切换角色视角">
+        <option value="hq">总部运营</option>
+        <option value="gr">GR</option>
+        <option value="road">路权负责人</option>
+        <option value="region">大区经理（华南）</option>
+        <option value="city">城市经理（深圳）</option>
+      </select>
+      <button class="btn btn-primary" id="btnNewBatchTop">+ 新建批次</button>
+    </div>
+  </div>
+</header>
+
+<div class="shell">
+  <nav class="sidenav" aria-label="主导航">
+    <button class="nav-item active" data-view="overview">总览看板</button>
+    <button class="nav-item" data-view="batches">批次管理 <span class="cnt blue" id="navBatchCnt">3</span></button>
+    <button class="nav-item" data-view="orders">站点部署单 <span class="cnt blue" id="navOrderCnt">9</span></button>
+    <button class="nav-item" data-view="changes">变更管理 <span class="cnt blue" id="navChangeCnt">4</span></button>
+    <button class="nav-item" data-view="todos">待办中心 <span class="cnt" id="navTodoCnt">3</span></button>
+    <div class="side-note" id="roleNote">总部运营视角：看全国全部批次与配额，可创建批次、发起车辆变更。</div>
+  </nav>
+
+  <main class="maincol">
+
+    <!-- ============ 总览 ============ -->
+    <section class="view active" id="view-overview">
+      <div class="kpis">
+        <div class="card kpi"><div class="k-label">在管批次 <span class="tag">2026 Q4 – 2027 Q1</span></div><div class="k-num" id="kBatch">3 <small>个</small></div><div class="k-foot">已发布 <b>2</b> · 草稿 <b>1</b></div></div>
+        <div class="card kpi"><div class="k-label">批次总台数</div><div class="k-num" id="kTotal">260 <small>台</small></div><div class="k-foot">已分配城市配额 <b id="kAlloc">260</b> 台</div></div>
+        <div class="card kpi"><div class="k-label">已上线</div><div class="k-num" id="kOnline">57 <small>台</small></div><div class="k-foot">交付完成率 <span class="up" id="kRate">31.7%</span>（已发布批次）</div></div>
+        <div class="card kpi"><div class="k-label">需要处理</div><div class="k-num" id="kTodo">3 <small>项</small></div><div class="k-foot"><span class="bad-t">1 项路权受阻冻结</span> · <span class="warn-t">2 项待审批</span></div></div>
+      </div>
+
+      <div class="flow-strip" aria-label="核心流程">
+        <div class="flow-step"><b>① 批次双入口</b><span>GR 准入机会 / 总部规划</span></div>
+        <div class="flow-step"><b>② 发布即生成部署单</b><span>配额锁定 · 防重复发布</span></div>
+        <div class="flow-step"><b>③ 确认 + 例外审批</b><span>配额内自动通过</span></div>
+        <div class="flow-step"><b>④ 四轨并行交付</b><span>四轨全绿才能上线</span></div>
+        <div class="flow-step"><b>⑤ 变更走变更单</b><span>影响预览 · 版本留痕</span></div>
+      </div>
+
+      <div class="grid2">
+        <div class="card card-pad">
+          <h2>各城市部署与路权</h2>
+          <p class="sub">条形为该城市配额内已上线占比；路权状态为城市级共享，一处更新全网可见。</p>
+          <div id="cityList" style="margin-top:8px"></div>
+          <div class="legend"><span><i style="background:var(--green)"></i>已获批</span><span><i style="background:#f59e0b"></i>审批中 / 已提交</span><span><i style="background:var(--red)"></i>材料准备 / 受阻</span></div>
+        </div>
+        <div class="card card-pad">
+          <h2>我的待办</h2>
+          <p class="sub" id="todoSub">按当前角色过滤，只推需要你行动的事项。</p>
+          <div id="todoPreview"></div>
+          <button class="btn btn-sm" id="btnGotoTodos" style="margin-top:10px">打开待办中心 →</button>
+        </div>
+      </div>
+
+      <div class="card card-pad" style="margin-top:12px">
+        <h2>四轨健康度（已发布批次汇总）</h2>
+        <p class="sub">不用百分比糊弄进度：每条轨道只报当前节点、卡点和责任人。</p>
+        <div class="grid2" style="margin-top:12px;gap:10px" id="trackHealth"></div>
+      </div>
+    </section>
+
+    <!-- ============ 批次 ============ -->
+    <section class="view" id="view-batches">
+      <div class="section-head">
+        <div><h2>批次管理</h2><p>批次是总部与 GR 的共同入口：发布时校验「城市配额合计 = 批次总台数」，发布后配额锁定、自动生成站点部署单，且只能发布一次。</p></div>
+        <div class="sp"><button class="btn" id="btnOpp">GR 准入机会（2）</button><button class="btn btn-primary" id="btnNewBatch">+ 新建批次</button></div>
+      </div>
+      <div class="card tbl-wrap"><table>
+        <thead><tr><th>批次</th><th>来源</th><th>总台数 / 配额校验</th><th>覆盖城市</th><th>交付进度</th><th>状态</th><th>操作</th></tr></thead>
+        <tbody id="batchRows"></tbody>
+      </table></div>
+      <div class="card card-pad" id="batchDetail" style="margin-top:12px"></div>
+    </section>
+
+    <!-- ============ 部署单 ============ -->
+    <section class="view" id="view-orders">
+      <div class="section-head">
+        <div><h2>站点部署单</h2><p>全流程唯一核心对象：城市经理在单上确认台数与站点信息，不再从零提需求；配额内且路权已通自动通过，只有例外进大区审批。</p></div>
+      </div>
+      <div class="filters" id="orderFilters">
+        <button class="chip active" data-f="all">全部</button>
+        <button class="chip" data-f="auto">已自动通过</button>
+        <button class="chip" data-f="exception">例外待审批</button>
+        <button class="chip" data-f="frozen">路权受阻冻结</button>
+        <button class="chip" data-f="online">已上线</button>
+        <input class="search-inp" id="orderSearch" type="search" placeholder="搜站点 / 城市 / 单号…" aria-label="搜索部署单">
+      </div>
+      <div class="card tbl-wrap"><table>
+        <thead><tr><th>部署单</th><th>站点 / 城市</th><th>台数</th><th>四轨进度</th><th>状态</th><th>操作</th></tr></thead>
+        <tbody id="orderRows"></tbody>
+      </table></div>
+      <p class="mut" style="margin-top:10px">点任意一行打开详情：可推进轨道节点、发起增车、验证「四轨全绿 + 保险生效」上线校验。</p>
+    </section>
+
+    <!-- ============ 变更 ============ -->
+    <section class="view" id="view-changes">
+      <div class="section-head">
+        <div><h2>变更管理</h2><p>批次发布后不直接改原单：一律走变更单，带影响预览与版本留痕。路权变差是事实通知——直接生效并自动冻结受影响部署单的发运；车辆发运后数量与去向冻结，紧急情况走总部特批。</p></div>
+        <div class="sp"><button class="btn btn-primary" id="btnNewChange">+ 发起变更</button></div>
+      </div>
+      <div class="card tbl-wrap"><table>
+        <thead><tr><th>变更单</th><th>类型</th><th>内容</th><th>影响范围</th><th>审批</th><th>状态</th><th>操作</th></tr></thead>
+        <tbody id="changeRows"></tbody>
+      </table></div>
+    </section>
+
+    <!-- ============ 待办 ============ -->
+    <section class="view" id="view-todos">
+      <div class="section-head">
+        <div><h2>待办中心</h2><p id="todoHeadSub">通知只发给需要行动的人。切换顶部角色，待办随数据范围一起变化。</p></div>
+      </div>
+      <div class="card card-pad"><div id="todoFull"></div></div>
+      <div class="card card-pad" style="margin-top:12px">
+        <h2>角色与数据范围</h2>
+        <p class="sub">权限在服务端校验（演示版为前端模拟）；每个字段只有一个填写人，其他人只读或走变更申请。</p>
+        <div style="margin-top:10px;display:grid;gap:8px" id="roleMatrix"></div>
+      </div>
+    </section>
+
+    <p class="foot-note">公开演示版 · 数据为演示样例，不含真实业务数据 · 演示流程对应 MRD：批次双入口 / 例外审批 / 四轨交付 / 变更单 / 增车与需求池</p>
+  </main>
+</div>
+
+<!-- Modal -->
+<div class="overlay" id="overlay"><div class="modal" role="dialog" aria-modal="true" id="modalBox"></div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ================= 数据（演示样例） ================= */
+var ROAD_STEPS=["材料准备","已提交","审批中","已获批"];
+var ALLOC_STEPS=["待配车","已配车","已锁定"];
+var DELIVER_STEPS=["待发运","在途","已到站","调试中","验收通过","已上线"];
+var INS_STEPS=["待投保","已提交","核保中","已缴费","保单生效"];
+
+var CITIES={
+ "深圳":{road:3,quota:50,online:26},
+ "广州":{road:3,quota:40,online:19},
+ "东莞":{road:3,quota:30,online:12},
+ "上海":{road:2,quota:35,online:0},
+ "苏州":{road:1,quota:25,online:0},
+ "成都":{road:3,quota:0,online:0},
+ "武汉":{road:0,quota:45,online:0},
+ "长沙":{road:2,quota:35,online:0}
+};
+
+var batches=[
+ {id:"B2026Q4-01",name:"2026 Q4 华南首批扩容",src:"hq",total:120,status:"published",window:"2026-11 – 2027-01",
+  quotas:{"深圳":50,"广州":40,"东莞":30},ver:[["v1.0","2026-10-28 发布，配额锁定并生成 5 张部署单","总部运营"],["v1.1","2026-11-20 变更单 CH-003 生效：广州天河站 +3 台（东莞松山湖 −3 台对冲）","大区经理（华南）"]]},
+ {id:"B2026Q4-02",name:"2026 Q4 华东试点",src:"gr",total:60,status:"published",window:"2026-12 – 2027-02",
+  quotas:{"上海":35,"苏州":25},ver:[["v1.0","2026-11-15 由 GR 准入机会 OP-07 转化并发布","路权负责人确认"],["v1.1","2026-12-05 变更单 CH-001：上海路权审批延期，受影响部署单发运冻结","GR / 路权负责人"]]},
+ {id:"B2027Q1-01",name:"2027 Q1 中部新城首批",src:"hq",total:80,status:"draft",window:"2027-02 – 2027-04",
+  quotas:{"武汉":45,"长沙":35},ver:[["草稿","2026-12-08 创建，待路权确认后发布","总部运营"]]}
+];
+
+/* tracks: [roadIdx, allocIdx, deliverIdx, insIdx] 索引为“已完成到第几步”，-1 表示未开始 */
+var orders=[
+ {id:"DS-1001",batch:"B2026Q4-01",station:"南山智园站",city:"深圳",n:12,status:"online",tracks:[3,2,5,4],owner:"深圳城市经理",daily:86,util:82,unmet:14},
+ {id:"DS-1002",batch:"B2026Q4-01",station:"宝安机场站",city:"深圳",n:14,status:"auto",tracks:[3,2,3,3],owner:"深圳城市经理",daily:74,util:71,unmet:9},
+ {id:"DS-1003",batch:"B2026Q4-01",station:"天河体育中心站",city:"广州",n:15,status:"auto",tracks:[3,2,2,2],owner:"广州城市经理",daily:91,util:88,unmet:21},
+ {id:"DS-1004",batch:"B2026Q4-01",station:"松山湖站",city:"东莞",n:11,status:"auto",tracks:[3,1,1,1],owner:"东莞城市经理",daily:63,util:64,unmet:4},
+ {id:"DS-1005",batch:"B2026Q4-01",station:"龙岗大运站",city:"深圳",n:24,status:"exception",tracks:[3,0,-1,0],owner:"深圳城市经理",daily:0,util:0,unmet:0,exc:"新站点，场地与充电信息待大区核验"},
+ {id:"DS-2001",batch:"B2026Q4-02",station:"浦东张江站",city:"上海",n:18,status:"frozen",tracks:[2,2,0,1],owner:"上海城市经理",daily:0,util:0,unmet:0,exc:"路权审批延期（变更单 CH-001），发运已自动冻结"},
+ {id:"DS-2002",batch:"B2026Q4-02",station:"临港新片区站",city:"上海",n:17,status:"frozen",tracks:[2,1,-1,0],owner:"上海城市经理",daily:0,util:0,unmet:0,exc:"同属上海路权窗口，发运冻结中"},
+ {id:"DS-2003",batch:"B2026Q4-02",station:"苏州工业园站",city:"苏州",n:13,status:"auto",tracks:[1,2,-1,1],owner:"苏州城市经理",daily:58,util:60,unmet:6,exc:"路权未获批：车辆已锁定，发运待路权通过后启动"},
+ {id:"DS-2004",batch:"B2026Q4-02",station:"金鸡湖站",city:"苏州",n:12,status:"exception",tracks:[1,0,-1,0],owner:"苏州城市经理",daily:0,util:0,unmet:0,exc:"申请 12 台，超苏州站点建议配额 8 台，需大区审批"}
+];
+
+var changes=[
+ {id:"CH-001",type:"路权变更",title:"上海路权审批延期约 3 周",impact:"DS-2001、DS-2002 共 35 台发运冻结",approver:"事实通知 · 无需审批",status:"effective",by:"GR"},
+ {id:"CH-002",type:"车辆变更",title:"深圳 → 东莞跨城调拨 5 台",impact:"DS-1002 −5 台 · DS-1004 +5 台",approver:"大区经理（华南）",status:"pending",by:"总部运营"},
+ {id:"CH-003",type:"站点/配额调整",title:"广州天河站 +3 台（东莞对冲 −3）",impact:"DS-1003 12→15 台",approver:"大区经理（华南）",status:"effective",by:"广州城市经理"},
+ {id:"CH-004",type:"增车申请",title:"天河体育中心站申请增车 6 台",impact:"超批次总量，需总部确认供给；依据：单车日均 91 单、利用率 88%、未满足 21 单/日",approver:"大区核实 → 总部确认供给",status:"pending",by:"广州城市经理"}
+];
+
+var opportunities=[
+ {id:"OP-09",city:"杭州",window:"预计 2027-02 开放示范运营",conf:"高",range:"滨江、萧山两区",by:"GR"},
+ {id:"OP-10",city:"重庆",window:"预计 2027-03 政策窗口",conf:"中",range:"两江新区",by:"GR"}
+];
+
+var ROLES={
+ hq:{name:"总部运营",note:"总部运营视角：看全国全部批次与配额，可创建批次、发起车辆变更、确认增车供给。",todos:[
+   {t:"确认增车供给 · CH-004",d:"广州天河站申请 +6 台，超批次总量。站点利用率 88%、未满足单量 21 单/日，需求依据充分。",kind:"change",ref:"CH-004",act:"去处理"},
+   {t:"发布批次 B2027Q1-01",d:"中部新城首批 80 台草稿：配额校验已通过（武汉 45 + 长沙 35 = 80），待路权负责人确认武汉状态后发布。",kind:"batch",ref:"B2027Q1-01",act:"去发布"},
+   {t:"车辆调拨待你跟进 · CH-002",d:"深圳 → 东莞 5 台跨城调拨已提交大区审批，等待华南大区经理处理。",kind:"change",ref:"CH-002",act:"查看"}]},
+ gr:{name:"GR",note:"GR 视角：维护城市准入机会，机会经路权负责人确认后才能转为批次草稿。",todos:[
+   {t:"更新上海路权进展",d:"上海审批延期已通过 CH-001 同步全网；请补充最新窗口时间，供总部评估华东批次节奏。",kind:"change",ref:"CH-001",act:"查看"},
+   {t:"准入机会 OP-09 杭州待确认",d:"置信度「高」，预计 2027-02 开放。提交路权负责人确认后可转批次草稿。",kind:"opp",ref:"OP-09",act:"查看机会"},
+   {t:"准入机会 OP-10 重庆材料补充",d:"两江新区范围说明待补：可投道路清单与主管部门对接人。",kind:"opp",ref:"OP-10",act:"查看机会"}]},
+ road:{name:"路权负责人",note:"路权负责人视角：统一维护全部城市路权轨道，一处更新、所有部署单实时同步。",todos:[
+   {t:"确认武汉路权状态",d:"批次 B2027Q1-01 发布前需确认：武汉当前为「材料准备」，确认后总部才能发布。",kind:"batch",ref:"B2027Q1-01",act:"去确认"},
+   {t:"苏州路权推进",d:"苏州工业园站所在城市处于「已提交」，DS-2003 交付轨道正常推进中，请跟进受理回执。",kind:"order",ref:"DS-2003",act:"查看部署单"},
+   {t:"复核上海退回风险",d:"上海处于「审批中」且已延期，若被退回需将路权轨道回退至「材料准备」并再次冻结相关单。",kind:"order",ref:"DS-2001",act:"查看部署单"}]},
+ region:{name:"大区经理（华南）",note:"大区经理视角：只处理例外——超配额、新站点、路权未通，以及跨城调拨审批。",todos:[
+   {t:"审批新站点 · DS-1005 龙岗大运站",d:"深圳新站点 24 台：场地/充电/线路信息待核验，通过后自动进入配车。",kind:"order",ref:"DS-1005",act:"去审批"},
+   {t:"审批跨城调拨 · CH-002",d:"深圳 → 东莞 5 台。总部运营发起，需你确认两地承接能力。",kind:"change",ref:"CH-002",act:"去审批"},
+   {t:"核实增车需求 · CH-004",d:"广州天河站 +6 台：先核实需求真实性，再流转总部确认供给。",kind:"change",ref:"CH-004",act:"去核实"}]},
+ city:{name:"城市经理（深圳）",note:"城市经理视角：只看深圳部署单——确认台数、补站点信息、凭运营数据发起增车。",todos:[
+   {t:"补齐龙岗大运站信息 · DS-1005",d:"新站点待核验：请补场地面积、充电桩数量与首条线路信息，提交后流转大区审批。",kind:"order",ref:"DS-1005",act:"去补齐"},
+   {t:"确认宝安机场站调试节点 · DS-1002",d:"14 台处于「调试中」，请确认预计验收时间，保险轨道差最后一步「保单生效」。",kind:"order",ref:"DS-1002",act:"查看部署单"},
+   {t:"评估南山智园站增车",d:"已上线 12 台，利用率 82%、未满足 14 单/日，已达增车参考线，可在部署单上发起增车。",kind:"order",ref:"DS-1001",act:"去增车"}]}
+};
+var curRole="hq";
+
+/* ================= 工具 ================= */
+function $(id){return document.getElementById(id)}
+function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;")}
+function toast(msg){var t=$("toast");t.textContent=msg;t.classList.add("show");setTimeout(function(){t.classList.remove("show")},2600)}
+function roadPill(city){var r=CITIES[city].road;if(r>=3)return '<span class="pill green">路权已获批</span>';if(r===2)return '<span class="pill amber">路权审批中</span>';if(r===1)return '<span class="pill amber">路权已提交</span>';return '<span class="pill red">路权材料准备</span>'}
+function statusPill(s){return {online:'<span class="pill green">已上线</span>',auto:'<span class="pill blue">已自动通过 · 交付中</span>',exception:'<span class="pill amber">例外 · 待大区审批</span>',frozen:'<span class="pill red">路权受阻 · 发运冻结</span>'}[s]||s}
+function trackPct(o){var tot=ROAD_STEPS.length+ALLOC_STEPS.length+DELIVER_STEPS.length+INS_STEPS.length;var done=(o.tracks[0]+1)+(o.tracks[1]+1)+(o.tracks[2]+1)+(o.tracks[3]+1);return Math.round(done/tot*100)}
+function trackCell(o,idx,steps,label){var v=o.tracks[idx];var pct=Math.round((v+1)/steps.length*100);var cls=v>=steps.length-1?"g":(o.status==="frozen"&&idx===2?"r":"");return '<div class="mt"><div class="bar"><i class="'+cls+'" style="width:'+pct+'%"></i></div><div class="mt-t">'+label+' '+steps[Math.max(v,0)]+'</div></div>'}
+function findOrder(id){for(var i=0;i<orders.length;i++)if(orders[i].id===id)return orders[i];return null}
+function findBatch(id){for(var i=0;i<batches.length;i++)if(batches[i].id===id)return batches[i];return null}
+function findChange(id){for(var i=0;i<changes.length;i++)if(changes[i].id===id)return changes[i];return null}
+
+/* ================= 渲染：总览 ================= */
+function renderCities(){
+ var html="";
+ Object.keys(CITIES).forEach(function(c){var d=CITIES[c];if(d.quota===0)return;var pct=d.quota?Math.round(d.online/d.quota*100):0;
+  html+='<div class="city-row"><span class="cname">'+c+'</span><div class="bar"><i class="'+(pct>=50?"g":"")+'" style="width:'+pct+'%"></i></div><span class="num" style="width:86px;text-align:right">'+d.online+' / '+d.quota+' 台</span>'+roadPill(c)+'</div>'});
+ $("cityList").innerHTML=html;
+}
+function renderTrackHealth(){
+ var defs=[
+  {n:"路权轨道",d:"城市级共享 · 卡点：上海审批延期、苏州待受理回执、武汉材料未齐、长沙审批中",pill:'<span class="pill amber">4 城待推进</span>',o:"路权负责人"},
+  {n:"车辆分配轨道",d:"车辆级 · 9 台待配车（集中在例外单与冻结单）",pill:'<span class="pill blue">推进中</span>',o:"总部运营"},
+  {n:"车辆交付轨道",d:"车辆级 · 上海 35 台因路权未获批发运冻结、尚未上线，其余城市在途/调试正常",pill:'<span class="pill red">1 处冻结</span>',o:"城市经理"},
+  {n:"保险轨道",d:"车辆级 · 未生效车辆禁止上线，当前 0 台违规上线",pill:'<span class="pill green">无异常</span>',o:"城市经理"}];
+ $("trackHealth").innerHTML=defs.map(function(t){return '<div style="border:1px solid var(--line);border-radius:10px;padding:12px 14px"><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><b>'+t.n+'</b>'+t.pill+'<span class="mut" style="margin-left:auto">责任人：'+t.o+'</span></div><p class="mut" style="margin:5px 0 0">'+t.d+'</p></div>'}).join("");
+}
+var TODO_ICONS={change:["⟳","var(--amber-bg)","var(--amber)"],batch:["▦","var(--blue-soft)","var(--blue-dark)"],order:["▤","var(--green-bg)","var(--green)"],opp:["◎","#f3e8ff","#7c3aed"]};
+function todoHTML(list,full){
+ return list.map(function(t,i){var ic=TODO_ICONS[t.kind]||TODO_ICONS.order;
+  return '<div class="todo-item"><div class="todo-ic" style="background:'+ic[1]+';color:'+ic[2]+'">'+ic[0]+'</div><div style="min-width:0"><b>'+esc(t.t)+'</b><p>'+esc(t.d)+'</p></div><div class="acts"><button class="btn btn-sm" data-todo="'+i+'" data-full="'+(full?1:0)+'">'+esc(t.act)+'</button></div></div>'}).join("")||'<p class="mut">当前角色暂无待办。</p>';
+}
+function renderTodos(){
+ var list=ROLES[curRole].todos;
+ $("todoPreview").innerHTML=todoHTML(list,false);
+ $("todoFull").innerHTML=todoHTML(list,true);
+ $("navTodoCnt").textContent=list.length;
+ $("kTodo").innerHTML=list.length+' <small>项</small>';
+ $("roleNote").textContent=ROLES[curRole].note;
+ bindTodoBtns();
+}
+function bindTodoBtns(){
+ document.querySelectorAll("[data-todo]").forEach(function(b){b.onclick=function(){
+  var t=ROLES[curRole].todos[+b.getAttribute("data-todo")];
+  if(t.kind==="order")openOrder(t.ref);
+  else if(t.kind==="batch")showView("batches"),openBatch(t.ref);
+  else if(t.kind==="change")showView("changes");
+  else if(t.kind==="opp")openOpps();
+ }});
+}
+function renderRoleMatrix(){
+ var rows=[["总部运营","全国全部批次","建批次 / 发布 / 车辆变更 / 增车供给确认"],["GR","全部城市准入机会","建机会 / 更新路权进展（不直接建批次）"],["路权负责人","全部城市路权轨道","维护路权状态 / 确认机会转批次"],["大区经理","本大区部署单与变更","只处理例外审批与跨城调拨"],["城市经理","本城市部署单","确认台数 / 补站点信息 / 发起增车"]];
+ $("roleMatrix").innerHTML=rows.map(function(r){return '<div style="display:flex;gap:10px;flex-wrap:wrap;border:1px solid var(--line2);border-radius:9px;padding:9px 12px"><b style="min-width:96px">'+r[0]+'</b><span class="tag">'+r[1]+'</span><span class="mut">'+r[2]+'</span></div>'}).join("");
+}
+
+/* ================= 渲染：批次 ================= */
+function quotaSum(b){var s=0;for(var k in b.quotas)s+=b.quotas[k];return s}
+function batchProgress(b){var os=orders.filter(function(o){return o.batch===b.id});if(!os.length)return 0;var s=0;os.forEach(function(o){s+=trackPct(o)});return Math.round(s/os.length)}
+function renderBatches(){
+ $("batchRows").innerHTML=batches.map(function(b){
+  var sum=quotaSum(b);var ok=sum===b.total;var cities=Object.keys(b.quotas).map(function(c){return c+" "+b.quotas[c]}).join(" · ");
+  var st=b.status==="published"?'<span class="pill green">已发布</span>':'<span class="pill grey">草稿</span>';
+  var src=b.src==="gr"?'<span class="tag src-gr">GR 机会转化</span>':'<span class="tag src-hq">总部规划</span>';
+  var act=b.status==="draft"?'<button class="btn btn-sm btn-primary" data-pub="'+b.id+'">发布</button>':'<button class="btn btn-sm" data-detail="'+b.id+'">详情</button>';
+  return '<tr data-batch="'+b.id+'"><td data-l=""><b>'+b.name+'</b><div class="mut">'+b.id+' · '+b.window+'</div></td><td data-l="来源">'+src+'</td><td data-l="配额校验"><span class="num">'+b.total+' 台</span> <span class="'+(ok?"up":"bad-t")+'">'+(ok?"✓ 配额合计 "+sum:"✗ 合计 "+sum+" ≠ 总量")+'</span></td><td data-l="覆盖城市">'+cities+'</td><td data-l="交付进度"><div style="display:flex;align-items:center;gap:8px"><div class="bar"><i style="width:'+batchProgress(b)+'%"></i></div><span class="num">'+batchProgress(b)+'%</span></div></td><td data-l="状态">'+st+'</td><td data-l="操作">'+act+'</td></tr>'}).join("");
+ $("navBatchCnt").textContent=batches.length;
+ document.querySelectorAll("#batchRows tr").forEach(function(tr){tr.onclick=function(e){if(e.target.tagName==="BUTTON")return;openBatch(tr.getAttribute("data-batch"))}});
+ document.querySelectorAll("[data-pub]").forEach(function(b){b.onclick=function(e){e.stopPropagation();publishBatch(b.getAttribute("data-pub"))}});
+ document.querySelectorAll("[data-detail]").forEach(function(b){b.onclick=function(e){e.stopPropagation();openBatch(b.getAttribute("data-detail"))}});
+ openBatch(batches[0].id,true);
+}
+function openBatch(id,quiet){
+ var b=findBatch(id);if(!b)return;
+ var os=orders.filter(function(o){return o.batch===id});
+ var qrows=Object.keys(b.quotas).map(function(c){return '<div class="city-row"><span class="cname">'+c+'</span>'+roadPill(c)+'<span class="num" style="margin-left:auto">配额 '+b.quotas[c]+' 台</span></div>'}).join("");
+ var orows=os.length?os.map(function(o){return '<div class="city-row"><span style="font-weight:600">'+o.station+'</span><span class="mut">'+o.id+' · '+o.city+'</span><span class="num" style="margin-left:auto">'+o.n+' 台</span>'+statusPill(o.status)+'</div>'}).join(""):'<p class="mut">尚未生成部署单（发布后按配额自动生成）。</p>';
+ var vers=b.ver.map(function(v){return '<div class="ver"><b>'+v[0]+'</b> · '+esc(v[1])+' <span class="mut">— '+v[2]+'</span></div>'}).join("");
+ $("batchDetail").innerHTML='<div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center"><h2 style="margin:0">'+b.name+'</h2>'+(b.status==="published"?'<span class="pill green">已发布 · 配额已锁定</span>':'<span class="pill grey">草稿 · 未发布</span>')+'<span class="mut">'+b.id+'</span></div>'
+  +'<div class="grid2" style="margin-top:12px"><div><h2 style="font-size:13.5px">城市配额</h2>'+qrows+'<p class="mut" style="margin-top:8px">校验：配额合计 <b>'+quotaSum(b)+'</b> / 批次总量 <b>'+b.total+'</b> '+(quotaSum(b)===b.total?'<span class="up">✓ 一致，可发布</span>':'<span class="bad-t">✗ 不一致，禁止发布</span>')+'</p></div>'
+  +'<div><h2 style="font-size:13.5px">本站点部署单（'+os.length+'）</h2>'+orows+'</div></div>'
+  +'<h2 style="font-size:13.5px;margin-top:14px">版本历史</h2><div style="margin-top:8px;display:grid;gap:8px">'+vers+'</div>'
+  +(b.status==="draft"?'<div class="modal-foot" style="border:0"><button class="btn btn-primary" onclick="publishBatch(\''+b.id+'\')">发布批次（生成部署单）</button></div>':"");
+ if(!quiet)$("batchDetail").scrollIntoView({behavior:"smooth",block:"nearest"});
+}
+function publishBatch(id){
+ var b=findBatch(id);if(!b||b.status==="published"){toast("该批次已发布，系统禁止重复发布");return}
+ if(quotaSum(b)!==b.total){toast("配额合计与批次总量不一致，无法发布");return}
+ if(CITIES["武汉"].road<2){openModal('<button class="btn btn-sm modal-x" onclick="closeModal()">✕</button><h3>发布前路权确认</h3><p class="m-sub">批次 '+b.name+'</p><div class="alert warn">武汉当前路权状态为「材料准备」，未达发布门槛（需至少「已提交」）。已通知路权负责人在待办中确认——确认后即可发布，部署单将按配额自动生成。</div><div class="modal-foot"><button class="btn" onclick="closeModal()">稍后再发</button><button class="btn btn-primary" id="btnSimRoad">模拟路权确认并发布</button></div>');
+  $("btnSimRoad").onclick=function(){CITIES["武汉"].road=1;b.status="published";b.ver.push(["v1.0","路权负责人确认武汉「已提交」后发布，生成部署单（演示）","路权负责人"]);genOrdersForBatch(b);closeModal();afterDataChange();toast("批次已发布：配额锁定，部署单已自动生成")};return}
+ b.status="published";genOrdersForBatch(b);afterDataChange();toast("批次已发布：配额锁定，部署单已自动生成");
+}
+function genOrdersForBatch(b){
+ var n=orders.length;
+ Object.keys(b.quotas).forEach(function(c,i){orders.push({id:"DS-"+(3000+n+i),batch:b.id,station:c+"首站（待城市经理确认）",city:c,n:b.quotas[c],status:CITIES[c].road>=3?"auto":"exception",tracks:[CITIES[c].road,0,-1,0],owner:c+"城市经理",daily:0,util:0,unmet:0,exc:CITIES[c].road>=3?"":"路权未获批，进入例外审批"})});
+}
+
+/* ================= 渲染：部署单 ================= */
+var orderFilter="all";
+function renderOrders(){
+ var q=($("orderSearch").value||"").trim();
+ var list=orders.filter(function(o){
+  if(orderFilter!=="all"&&o.status!==orderFilter)return false;
+  if(curRole==="city"&&o.city!=="深圳")return false;
+  if(curRole==="region"&&["深圳","广州","东莞"].indexOf(o.city)<0)return false;
+  if(q&&(o.station+o.city+o.id).indexOf(q)<0)return false;
+  return true});
+ $("orderRows").innerHTML=list.map(function(o){
+  return '<tr data-order="'+o.id+'"><td data-l=""><b>'+o.id+'</b><div class="mut">'+o.batch+'</div></td><td data-l="站点 / 城市"><b>'+o.station+'</b><div class="mut">'+o.city+' · '+o.owner+'</div></td><td data-l="台数"><span class="num">'+o.n+' 台</span></td><td data-l="四轨进度"><div class="mini-tracks">'+trackCell(o,0,ROAD_STEPS,"路权")+trackCell(o,1,ALLOC_STEPS,"配车")+trackCell(o,2,DELIVER_STEPS,"交付")+trackCell(o,3,INS_STEPS,"保险")+'</div></td><td data-l="状态">'+statusPill(o.status)+(o.exc?'<div class="mut" style="max-width:220px">'+esc(o.exc)+'</div>':"")+'</td><td data-l="操作"><button class="btn btn-sm" data-open-order="'+o.id+'">详情</button></td></tr>'}).join("")||'<tr><td colspan="6" class="mut" style="text-align:center;padding:22px">当前筛选 / 角色范围下暂无部署单。</td></tr>';
+ $("navOrderCnt").textContent=orders.length;
+ document.querySelectorAll("#orderRows tr[data-order]").forEach(function(tr){tr.onclick=function(e){if(e.target.tagName==="BUTTON")return;openOrder(tr.getAttribute("data-order"))}});
+ document.querySelectorAll("[data-open-order]").forEach(function(b){b.onclick=function(e){e.stopPropagation();openOrder(b.getAttribute("data-open-order"))}});
+}
+function stepperHTML(o,idx,steps,label,owner){
+ var v=o.tracks[idx];
+ var stepsHtml=steps.map(function(s,i){var cls=i<v?"done":(i===v?"done":(i===v+1?"now":""));if(i<=v)cls="done";else if(i===v+1)cls="now";if(o.status==="frozen"&&idx===2&&i===v+1)cls="blocked";var mark=i<=v?"✓":"";return '<div class="step '+cls+'"><div class="dot">'+mark+'</div><div class="s-name">'+s+'</div></div>'}).join("");
+ var cur=v>=steps.length-1?"已完成":("当前："+steps[v+1<steps.length?v+1:v]);
+ return '<div class="track"><div class="track-head"><b>'+label+'</b><span class="pill '+(v>=steps.length-1?"green":(o.status==="frozen"&&idx===2?"red":"blue"))+'">'+cur+'</span><span class="meta">责任人：'+owner+'</span>'+(v<steps.length-1?'<button class="btn btn-sm" data-adv="'+o.id+':'+idx+'">推进到下一步 →</button>':"")+'</div><div class="steps">'+stepsHtml+'</div></div>';
+}
+function openOrder(id){
+ var o=findOrder(id);if(!o)return;showView("orders");
+ var allGreen=o.tracks[0]>=3&&o.tracks[1]>=2&&o.tracks[2]>=5&&o.tracks[3]>=4;
+ var canOnline=o.tracks[0]>=3&&o.tracks[1]>=2&&o.tracks[3]>=4&&o.tracks[2]===4;
+ var approveBtns=o.status==="exception"?'<button class="btn btn-primary" id="mApprove">审批通过（转自动交付）</button><button class="btn btn-danger" id="mReject">驳回</button>':"";
+ openModal('<button class="btn btn-sm modal-x" onclick="closeModal()">✕</button>'
+ +'<h3>'+o.station+' · '+o.id+'</h3><p class="m-sub">'+o.city+' · '+o.n+' 台 · 所属批次 '+o.batch+' · '+o.owner+'</p>'
+ +'<div style="margin-bottom:12px">'+statusPill(o.status)+' '+roadPill(o.city)+(o.exc?' <span class="mut">'+esc(o.exc)+'</span>':"")+'</div>'
+ +(o.daily?'<div class="kv"><div><b>单车日均单量</b>'+o.daily+' 单</div><div><b>车辆利用率</b>'+o.util+'%</div><div><b>未满足单量</b>'+o.unmet+' 单/日</div><div><b>四轨综合进度</b>'+trackPct(o)+'%</div></div>':"")
+ + stepperHTML(o,0,ROAD_STEPS,"路权轨道（城市级共享）","路权负责人")
+ + stepperHTML(o,1,ALLOC_STEPS,"车辆分配轨道（车辆级）","总部运营")
+ + stepperHTML(o,2,DELIVER_STEPS,"车辆交付轨道（车辆级）","城市经理")
+ + stepperHTML(o,3,INS_STEPS,"保险轨道（车辆级）","城市经理")
+ +'<div class="alert '+(allGreen?"ok":(canOnline?"info":"warn"))+'">'+(allGreen?"四轨全绿：该站车辆已全部上线。":(canOnline?"已满足上线校验（路权已获批 · 车辆已锁定 · 保单已生效），可执行最后一步「已上线」。":"上线校验未通过：需路权=已获批、分配=已锁定、保险=保单生效，且交付推进到「验收通过」后才能上线。轨道只能顺序推进，不可跳级。"))+'</div>'
+ +'<div class="modal-foot"><button class="btn" id="mAddCar">发起增车申请</button>'+approveBtns+'<button class="btn" onclick="closeModal()">关闭</button></div>');
+ document.querySelectorAll("[data-adv]").forEach(function(b){b.onclick=function(){var p=b.getAttribute("data-adv").split(":");advanceTrack(p[0],+p[1])}});
+ var ap=$("mApprove");if(ap)ap.onclick=function(){o.status="auto";o.exc="";closeModal();afterDataChange();toast(o.id+" 已审批通过，进入自动交付")};
+ var rj=$("mReject");if(rj)rj.onclick=function(){closeModal();toast("已驳回 "+o.id+"，城市经理将收到修改通知（演示）")};
+ $("mAddCar").onclick=function(){openAddCar(o)};
+}
+function advanceTrack(id,idx){
+ var o=findOrder(id);if(!o)return;
+ if(o.status==="frozen"&&idx===2){toast("路权受阻冻结中：发运轨道不可推进，待路权恢复后自动解冻");return}
+ if(idx===2&&o.tracks[2]===4){ /* 上线校验 */
+   if(!(o.tracks[0]>=3&&o.tracks[1]>=2&&o.tracks[3]>=4)){toast("上线校验失败：路权 / 锁定 / 保险未全绿，禁止上线");return}
+   o.tracks[2]=5;o.status="online";var c=CITIES[o.city];if(c)c.online=Math.min(c.quota,c.online+o.n);
+   openOrder(id);afterDataChange(true);toast("校验通过："+o.station+" 已上线");return}
+ if(idx===0){o.tracks[0]=Math.min(3,o.tracks[0]+1);var cc=CITIES[o.city];if(cc)cc.road=o.tracks[0];
+   if(o.tracks[0]>=3&&o.status==="frozen"){o.status="auto";o.exc="";toast("路权已获批："+o.city+" 相关部署单发运自动解冻")}}
+ else o.tracks[idx]=Math.min([3,2,5,4][idx],o.tracks[idx]+1);
+ openOrder(id);afterDataChange(true);
+}
+function openAddCar(o){
+ openModal('<button class="btn btn-sm modal-x" onclick="closeModal()">✕</button><h3>增车申请 · '+o.station+'</h3><p class="m-sub">系统自动带出运营数据作为依据，不靠拍脑袋。区域内调拨由大区审批；超批次总量需大区核实 + 总部确认供给，供给不足进需求池、下批次优先。</p>'
+ +'<div class="kv"><div><b>单车日均单量</b>'+o.daily+' 单</div><div><b>利用率</b>'+o.util+'%</div><div><b>未满足单量</b>'+o.unmet+' 单/日</div><div><b>当前台数</b>'+o.n+' 台</div></div>'
+ +'<div class="f-2"><div class="f-row"><label>申请增车台数 <span>*</span></label><input class="f-inp" id="acN" type="number" value="4" min="1"></div><div class="f-row"><label>期望到车时间</label><input class="f-inp" id="acWhen" type="text" value="2027 年 1 月底前"></div></div>'
+ +'<div class="f-row"><label>承接能力（场地 / 充电 / 人员）</label><input class="f-inp" id="acCap" type="text" value="场地可扩 1 区 · 充电桩 6 台已预留 · 运维 2 人已排班"></div>'
+ +'<div class="f-row"><label>是否在已获批路权范围内</label><select class="f-sel" id="acRoad"><option>是 · 同城已获批范围</option><option>否 · 涉及新区域</option></select></div>'
+ +'<div class="alert info">利用率将与该站未来增车优先级挂钩：获批后利用率长期偏低，后续申请自动降级，防止虚报。</div>'
+ +'<div class="modal-foot"><button class="btn" onclick="closeModal()">取消</button><button class="btn btn-primary" id="acSubmit">提交增车申请</button></div>');
+ $("acSubmit").onclick=function(){var n=$("acN").value||4;changes.unshift({id:"CH-00"+(changes.length+1),type:"增车申请",title:o.station+"申请增车 "+n+" 台",impact:"依据：单车日均 "+o.daily+" 单 · 利用率 "+o.util+"% · 未满足 "+o.unmet+" 单/日",approver:"大区核实 → 总部确认供给",status:"pending",by:o.owner});closeModal();afterDataChange();showView("changes");toast("增车申请已提交，已生成变更单并通知大区经理")};
+}
+
+/* ================= 渲染：变更 ================= */
+function renderChanges(){
+ $("changeRows").innerHTML=changes.map(function(c){
+  var st=c.status==="effective"?'<span class="pill green">已生效</span>':'<span class="pill amber">待审批</span>';
+  var act=c.status==="pending"?'<button class="btn btn-sm btn-primary" data-appr-ch="'+c.id+'">批准并生效</button>':'<button class="btn btn-sm" data-view-ch="'+c.id+'">查看</button>';
+  return '<tr><td data-l=""><b>'+c.id+'</b><div class="mut">发起：'+c.by+'</div></td><td data-l="类型"><span class="tag">'+c.type+'</span></td><td data-l="内容"><b>'+esc(c.title)+'</b></td><td data-l="影响范围"><span class="mut">'+esc(c.impact)+'</span></td><td data-l="审批">'+c.approver+'</td><td data-l="状态">'+st+'</td><td data-l="操作">'+act+'</td></tr>'}).join("");
+ $("navChangeCnt").textContent=changes.length;
+ document.querySelectorAll("[data-appr-ch]").forEach(function(b){b.onclick=function(e){e.stopPropagation();approveChange(b.getAttribute("data-appr-ch"))}});
+ document.querySelectorAll("[data-view-ch]").forEach(function(b){b.onclick=function(e){e.stopPropagation();toast(b.getAttribute("data-view-ch")+" 已生效，相关配额 / 台数已同步更新（见批次版本历史）")}});
+ document.querySelectorAll("#changeRows tr").forEach(function(tr){tr.onclick=function(){}});
+}
+function approveChange(id){
+ var c=findChange(id);if(!c)return;c.status="effective";
+ if(id==="CH-002"){var a=findOrder("DS-1002"),d=findOrder("DS-1004");if(a&&d){a.n-=5;d.n+=5}}
+ if(id==="CH-004"){var t=findOrder("DS-1003");if(t)t.n+=6}
+ var b=findBatch("B2026Q4-01");if(b)b.ver.push(["v"+(b.ver.length+1)+".0",c.id+" 批准生效："+c.title,c.approver]);
+ afterDataChange();toast(c.id+" 已批准并真实生效：配额 / 台数已更新，版本历史已留痕");
+}
+
+/* ================= 弹窗：新建批次 / 机会 / 变更 ================= */
+function openModal(html){$("modalBox").innerHTML=html;$("overlay").classList.add("open")}
+function closeModal(){$("overlay").classList.remove("open")}
+$("overlay").addEventListener("click",function(e){if(e.target===this)closeModal()});
+
+var newSrc="hq";
+function openNewBatch(prefCity){
+ var cityOpts=Object.keys(CITIES).map(function(c){return '<option>'+c+'</option>'}).join("");
+ openModal('<button class="btn btn-sm modal-x" onclick="closeModal()">✕</button><h3>新建批次</h3><p class="m-sub">双入口二选一：GR 机会须经路权负责人确认；总部规划只能分配给已准入或接近准入的城市。</p>'
+ +'<div class="f-row"><label>创建入口</label><div class="seg"><button id="segHq" class="'+(newSrc==="hq"?"on":"")+'">总部规划入口</button><button id="segGr" class="'+(newSrc==="gr"?"on":"")+'">GR 准入机会转化</button></div></div>'
+ +'<div class="f-2"><div class="f-row"><label>批次名称 <span>*</span></label><input class="f-inp" id="nbName" value="2027 Q1 华南第二批"></div><div class="f-row"><label>批次总台数 <span>*</span></label><input class="f-inp" id="nbTotal" type="number" value="40"></div></div>'
+ +'<div class="f-row"><label>交付窗口</label><input class="f-inp" id="nbWin" value="2027-02 – 2027-04"></div>'
+ +'<div class="f-row"><label>城市配额（合计必须等于总台数）</label><div id="quotaBox"></div><button class="btn btn-sm" id="nbAddCity">+ 添加城市</button></div>'
+ +'<div class="alert" id="nbCheck"></div>'
+ +'<div class="modal-foot"><button class="btn" onclick="closeModal()">取消</button><button class="btn" id="nbDraft">存草稿</button><button class="btn btn-primary" id="nbPub">校验并发布</button></div>');
+ function quotaRow(city,n){var opts=Object.keys(CITIES).map(function(c){return '<option'+(c===city?' selected':'')+'>'+c+'</option>'}).join("");return '<div class="quota-row"><select class="f-sel q-city">'+opts+'</select><input class="f-inp q-n" type="number" value="'+n+'"><button class="btn btn-sm q-del" aria-label="删除">✕</button></div>'}
+ $("quotaBox").innerHTML=quotaRow("深圳",25)+quotaRow("广州",15);
+ if(prefCity&&CITIES[prefCity]){document.querySelector(".q-city").value=prefCity}
+ function syncDel(){document.querySelectorAll(".q-del").forEach(function(d){d.onclick=function(){d.parentElement.remove();check()}})}
+ function check(){var tot=+$("nbTotal").value||0;var s=0;document.querySelectorAll(".q-n").forEach(function(i){s+=+i.value||0});var box=$("nbCheck");var ok=s===tot&&tot>0;box.className="alert "+(ok?"ok":"err");box.textContent=ok?("✓ 校验通过：配额合计 "+s+" = 批次总量 "+tot+"，可发布。发布后配额锁定并自动生成部署单。"):("✗ 配额合计 "+s+" ≠ 批次总量 "+tot+"，发布按钮不可用——先对齐数字，别把对账留到审批环节。");$("nbPub").disabled=!ok;return ok}
+ document.querySelectorAll(".q-n,.q-city").forEach(function(i){i.oninput=check});$("nbTotal").oninput=check;syncDel();check();
+ $("segHq").onclick=function(){newSrc="hq";openNewBatch()};
+ $("segGr").onclick=function(){newSrc="gr";openNewBatch()};
+ $("nbAddCity").onclick=function(){var d=document.createElement("div");d.innerHTML=quotaRow("东莞",10);$("quotaBox").appendChild(d.firstChild);document.querySelectorAll(".q-n,.q-city").forEach(function(i){i.oninput=check});syncDel();check()};
+ function collect(){var q={};document.querySelectorAll(".quota-row").forEach(function(r){var c=r.querySelector(".q-city").value;var n=+r.querySelector(".q-n").value||0;q[c]=(q[c]||0)+n});return q}
+ $("nbDraft").onclick=function(){saveBatch(false)};
+ $("nbPub").onclick=function(){if(check())saveBatch(true)};
+ function saveBatch(pub){var b={id:"B2027Q1-"+String(batches.length+1).padStart(2,"0"),name:$("nbName").value||"未命名批次",src:newSrc,total:+$("nbTotal").value||0,status:pub?"published":"draft",window:$("nbWin").value,quotas:collect(),ver:[[pub?"v1.0":"草稿","演示创建并"+(pub?"发布":"存草稿"),newSrc==="gr"?"GR":"总部运营"]]};batches.push(b);if(pub)genOrdersForBatch(b);closeModal();afterDataChange();showView("batches");toast(pub?"批次已发布，部署单已自动生成":"草稿已保存")}
+}
+function openOpps(){
+ openModal('<button class="btn btn-sm modal-x" onclick="closeModal()">✕</button><h3>GR 城市准入机会</h3><p class="m-sub">GR 发现政策窗口后建机会；路权负责人确认后转为批次草稿——置信度不准的批次不上会。</p>'
+ +opportunities.map(function(o){return '<div class="track"><div class="track-head"><b>'+o.city+'</b><span class="tag src-gr">'+o.id+'</span><span class="pill '+(o.conf==="高"?"green":"amber")+'">置信度 '+o.conf+'</span><span class="meta">'+o.window+'</span></div><p class="mut" style="margin:0">可投范围：'+o.range+' · 发起：'+o.by+'</p><div style="margin-top:10px"><button class="btn btn-sm btn-primary" data-opp="'+o.city+'">路权确认 → 转批次草稿</button></div></div>'}).join("")
+ +'<div class="modal-foot"><button class="btn" onclick="closeModal()">关闭</button></div>');
+ document.querySelectorAll("[data-opp]").forEach(function(b){b.onclick=function(){closeModal();newSrc="gr";openNewBatch(b.getAttribute("data-opp"))}});
+}
+function openNewChange(){
+ openModal('<button class="btn btn-sm modal-x" onclick="closeModal()">✕</button><h3>发起变更单</h3><p class="m-sub">发布后不直接改原批次。提交前必须看影响预览；通知只发给需要行动的人。</p>'
+ +'<div class="f-row"><label>变更类型</label><select class="f-sel" id="ncType"><option>路权变更</option><option>车辆变更</option><option selected>站点/配额调整</option></select></div>'
+ +'<div class="f-row"><label>变更内容 <span>*</span></label><input class="f-inp" id="ncTitle" value="深圳南山智园站 +2 台（同城调拨）"></div>'
+ +'<div class="f-row"><label>受影响部署单</label><select class="f-sel" id="ncOrder">'+orders.map(function(o){return '<option value="'+o.id+'">'+o.id+' · '+o.station+'（'+o.n+' 台）</option>'}).join("")+'</select></div>'
+ +'<div class="impact"><b>影响预览（自动生成）</b><ul id="ncImpact"></ul></div>'
+ +'<div class="alert warn" style="margin-top:12px">冻结线提醒：车辆一旦发运，该单数量与去向不可变更；如选中的部署单已发运，只能走总部特批。</div>'
+ +'<div class="modal-foot"><button class="btn" onclick="closeModal()">取消</button><button class="btn btn-primary" id="ncSubmit">提交变更单</button></div>');
+ function upd(){var o=findOrder($("ncOrder").value);var t=$("ncType").value;var li="";
+  if(t==="路权变更")li="<li>事实通知类：直接生效，无需审批</li><li>若状态变差：将自动冻结 "+o.id+" 的发运轨道</li><li>通知：总部运营、"+o.owner+"</li>";
+  else if(t==="车辆变更")li="<li>跨城市调拨需大区审批；总量减少/窗口推迟需总部运营负责人审批</li><li>"+o.id+" 当前交付节点："+DELIVER_STEPS[Math.max(o.tracks[2],0)]+"，未过冻结线，可变更</li>";
+  else li="<li>大区审批；超配额时还需总部确认供给</li><li>受影响："+o.id+" · 已投入准备按当前四轨进度计算</li><li>通知：大区经理、"+o.owner+"</li>";
+  $("ncImpact").innerHTML=li}
+ $("ncOrder").onchange=upd;$("ncType").onchange=upd;upd();
+ $("ncSubmit").onclick=function(){changes.unshift({id:"CH-00"+(changes.length+1),type:$("ncType").value,title:$("ncTitle").value,impact:"受影响："+$("ncOrder").value,approver:$("ncType").value==="路权变更"?"事实通知 · 无需审批":"大区经理",status:$("ncType").value==="路权变更"?"effective":"pending",by:ROLES[curRole].name});closeModal();afterDataChange();toast("变更单已提交，影响预览与版本留痕已生成")};
+}
+
+/* ================= 导航 / 角色 ================= */
+function showView(v){document.querySelectorAll(".view").forEach(function(s){s.classList.remove("active")});$("view-"+v).classList.add("active");document.querySelectorAll(".nav-item").forEach(function(n){n.classList.toggle("active",n.getAttribute("data-view")===v)});window.scrollTo({top:0,behavior:"smooth"})}
+document.querySelectorAll(".nav-item").forEach(function(n){n.onclick=function(){showView(n.getAttribute("data-view"))}});
+$("roleSel").onchange=function(){curRole=this.value;renderTodos();renderOrders();toast("已切换为「"+ROLES[curRole].name+"」视角，待办与数据范围已过滤")};
+$("btnNewBatch").onclick=function(){openNewBatch()};$("btnNewBatchTop").onclick=function(){openNewBatch()};
+$("btnOpp").onclick=openOpps;$("btnNewChange").onclick=openNewChange;$("btnGotoTodos").onclick=function(){showView("todos")};
+document.querySelectorAll("#orderFilters .chip").forEach(function(c){c.onclick=function(){document.querySelectorAll("#orderFilters .chip").forEach(function(x){x.classList.remove("active")});c.classList.add("active");orderFilter=c.getAttribute("data-f");renderOrders()}});
+$("orderSearch").oninput=renderOrders;
+
+function afterDataChange(skipOrders){
+ var pub=batches.filter(function(b){return b.status==="published"});
+ var tot=0;var pubCities={};pub.forEach(function(b){tot+=b.total;Object.keys(b.quotas).forEach(function(c){pubCities[c]=1})});
+ var online=0;Object.keys(pubCities).forEach(function(c){if(CITIES[c])online+=CITIES[c].online});
+ $("kBatch").innerHTML=batches.length+' <small>个</small>';
+ $("kTotal").innerHTML=batches.reduce(function(s,b){return s+b.total},0)+' <small>台</small>';
+ $("kAlloc").textContent=batches.reduce(function(s,b){return s+quotaSum(b)},0);
+ $("kOnline").innerHTML=online+' <small>台</small>';
+ $("kRate").textContent=tot?Math.round(online/tot*1000)/10+"%":"—";
+ renderCities();renderTrackHealth();renderBatches();if(!skipOrders)renderOrders();renderChanges();renderTodos();
+}
+
+/* init */
+renderCities();renderTrackHealth();renderBatches();renderOrders();renderChanges();renderTodos();renderRoleMatrix();
+</script>
+</body>
+</html>
